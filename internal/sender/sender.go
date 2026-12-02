@@ -4,11 +4,11 @@ import (
 	"bufio"
 	"context"
 	crypto_rand "crypto/rand"
-	"fmt"
 	"io"
 
 	"github.com/zydou/portal/internal/conn"
 	"github.com/zydou/portal/internal/password"
+	"github.com/zydou/portal/internal/relay"
 	"github.com/zydou/portal/protocol/rendezvous"
 	"github.com/zydou/portal/protocol/transfer"
 	"github.com/schollz/pake/v3"
@@ -20,7 +20,11 @@ const MAX_SEND_CHUNKS = 2e8
 
 // ConnectRendezvous creates a connection with the rendezvous server and acquires a password associated with the connection
 func ConnectRendezvous(ctx context.Context, addr string) (conn.Rendezvous, string, error) {
-	ws, _, err := websocket.Dial(context.Background(), fmt.Sprintf("ws://%s/establish-sender", addr), nil)
+	url, err := relay.WebSocketURL(addr, relay.EstablishSender)
+	if err != nil {
+		return conn.Rendezvous{}, "", err
+	}
+	ws, _, err := websocket.Dial(ctx, url, nil)
 	if err != nil {
 		return conn.Rendezvous{}, "", err
 	}

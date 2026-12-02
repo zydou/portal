@@ -3,11 +3,11 @@ package receiver
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"io"
 
 	"github.com/zydou/portal/internal/conn"
 	"github.com/zydou/portal/internal/password"
+	"github.com/zydou/portal/internal/relay"
 	"github.com/zydou/portal/protocol/rendezvous"
 	"github.com/zydou/portal/protocol/transfer"
 	"github.com/schollz/pake/v3"
@@ -16,7 +16,11 @@ import (
 
 // ConnectRendezvous makes the initial connection to the rendezvous server.
 func ConnectRendezvous(addr string) (conn.Rendezvous, error) {
-	ws, _, err := websocket.Dial(context.Background(), fmt.Sprintf("ws://%s/establish-receiver", addr), nil)
+	url, err := relay.WebSocketURL(addr, relay.EstablishReceiver)
+	if err != nil {
+		return conn.Rendezvous{}, err
+	}
+	ws, _, err := websocket.Dial(context.Background(), url, nil)
 	if err != nil {
 		return conn.Rendezvous{}, err
 	}

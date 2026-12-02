@@ -12,9 +12,10 @@ import (
 
 const (
 	relayFlagDesc = `Address of relay server. Accepted formats:
-  - 127.0.0.1:8080
-  - [::1]:8080
-  - somedomain.com/relay
+  - http://127.0.0.1:8080
+  - http://[::1]:8080
+  - https://somedomain.com
+  - https://somedomain.com/relay (when served behind a path prefix)
 	- ...
 	`
 )

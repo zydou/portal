@@ -29,7 +29,7 @@ func TestE2E(t *testing.T) {
 		t.Fatalf("unable to setup rendezvous server: %s", err)
 	}
 	config := portal.Config{
-		RendezvousAddr: rendezvousC.URI,
+		RendezvousAddr: "http://" + rendezvousC.URI,
 	}
 	t.Cleanup(func() {
 		if err := rendezvousC.Terminate(ctx); err != nil {

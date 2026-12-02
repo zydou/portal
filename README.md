@@ -6,7 +6,7 @@
 <p align="center" style="font-weight: bold;">
 a command-line file transfer utility for sending files from any computer to another
 </p>
-  
+
 <br>
 
 <p align="center">
@@ -19,8 +19,7 @@ a command-line file transfer utility for sending files from any computer to anot
 
 ## Installation
 
-Grab the [latest release](https://github.com/zydou/portal/releases/latest) for your platform (Linux/macOS,
-amd64/arm64), or install with:
+Grab the [latest release](https://github.com/zydou/portal/releases/latest) for your platform (Linux/macOS, amd64/arm64), or install with:
 
 ```bash
 curl -sL https://raw.githubusercontent.com/zydou/portal/master/scripts/install.sh | bash
@@ -92,7 +91,7 @@ portal completion [bash|zsh|fish|powershell] --help
 
 #### `Sender` and `Receiver`
 
-- `-r/--relay`: address of the relay server (`:8080`, `myrelay.io:1234`, ...)
+- `-r/--relay`: base URL of the relay server (`http://127.0.0.1:8080`, `https://myrelay.io`, `https://myrelay.io/relay`, ...)
 
 #### `Sender`, `Receiver` and `Relay`
 
@@ -106,9 +105,10 @@ portal completion [bash|zsh|fish|powershell] --help
 As evident by the file extension, the config is a simple [YAML](https://yaml.org/) file with descriptive field names.
 
 #### Default configuration
+
 ```yaml
 # The URL of the relay server.
-relay: portal.example.com
+relay: https://portal.example.com
 # Log debug output to file.
 verbose: false
 # Prompt for overwriting duplicates when receiving files.
@@ -122,15 +122,19 @@ relay_serve_port: 8080
 The `portal` binary comes with a built-in relay server.
 <br><br>
 Spinning up your own relay is as easy as...
+
 ```bash
 portal serve --port 1337
 ```
 
 The server log output is `JSON`. Super-recommended to run it through [jq](https://github.com/stedolan/jq)!
+
 ```bash
 portal serve --port 1337 2>&1 | jq .
 ```
+
 ...
+
 ```json
 {
   "level": "info",
@@ -142,11 +146,29 @@ portal serve --port 1337 2>&1 | jq .
 }
 ```
 
+#### Serving behind TLS
+
+The relay itself only speaks plain HTTP/WebSocket. To expose it over `https://`/`wss://`, put a TLS-terminating reverse proxy (Caddy, nginx, ...) in front of it and point the `relay` config at the proxy's base URL instead of the relay's address. The client derives the `ws(s)://` endpoints from the configured scheme:
+
+```caddyfile
+# Caddy: forward a path prefix to the relay and strip it before proxying.
+handle_path /relay/* {
+    reverse_proxy 127.0.0.1:8080
+}
+```
+
+```yaml
+# Client config: connect to the proxy, not the relay.
+relay: https://relay.example.com/relay
+```
+
+The proxy must forward WebSocket upgrades (both Caddy and nginx do this for `reverse_proxy`/`proxy_pass`). Keep the relay's own port off the public internet.
+
 ### More details about the connection process
 
 <details>
 <summary>Technical details</summary>
-  
+
 ### Technical details
 
 The connection between the sender and the server is negotiated using a intermediary server (relay).
@@ -168,16 +190,15 @@ The communication works as follows:
 
 ## Building from source
 
-The [`Makefile`](Makefile) has everything you need. 
+The [`Makefile`](Makefile) has everything you need.
 <br><br>
 To build a binary containing all commands, run:
+
 ```bash
 PORTAL_VERSION=v1.x.x make build
 ```
 
-It's important to include `PORTAL_VERSION`, which is a [semantic version](https://semver.org/) string. This is needed
-in order to validate senders and receivers against the relay, so transfers are disallowed
-when on different major versions, for instance.
+It's important to include `PORTAL_VERSION`, which is a [semantic version](https://semver.org/) string. This is needed in order to validate senders and receivers against the relay, so transfers are disallowed when on different major versions, for instance.
 
 ## Maintainers
 
@@ -189,4 +210,3 @@ when on different major versions, for instance.
 a big thank you to [magic-wormhole](https://github.com/magic-wormhole/magic-wormhole) for greatly inspiring the concept of Portal.
 
 [nhooyr/websocket](https://github.com/nhooyr/websocket), [shollz/pake](https://github.com/schollz/pake), [charmbracelet/bubbles](https://github.com/charmbracelet/bubbles), [charmbracelet/bubbletea](https://github.com/charmbracelet/bubbletea), [charmbracelet/lipgloss](https://github.com/charmbracelet/lipgloss), [muesli/reflow](https://github.com/muesli/reflow) and many, many more.
-

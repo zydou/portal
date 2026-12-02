@@ -9,6 +9,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/zydou/portal/internal/relay"
 )
 
 const pattern = `^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$`
@@ -86,7 +88,15 @@ func (sv Version) Compare(oracle Version) Comparison {
 }
 
 func GetRendezvousVersion(ctx context.Context, addr string) (Version, error) {
-	r, err := http.Get(fmt.Sprintf("http://%s/version", addr))
+	url, err := relay.HTTPURL(addr, relay.Version)
+	if err != nil {
+		return Version{}, err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	if err != nil {
+		return Version{}, fmt.Errorf("creating version request: %w", err)
+	}
+	r, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return Version{}, fmt.Errorf("fetching the latest version from relay: %w", err)
 	}

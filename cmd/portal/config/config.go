@@ -27,7 +27,7 @@ type Config struct {
 
 func GetDefault() Config {
 	return Config{
-		Relay:                "portal.example.com",
+		Relay:                "https://portal.example.com",
 		Verbose:              false,
 		PromptOverwriteFiles: true,
 		RelayServePort:       8080,
